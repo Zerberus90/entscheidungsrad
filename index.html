@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#191d20">
+<title>Entscheidungsrad</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(circle at 50% 35%,#30383a,#191d20 70%);
+ color:#f5f5f0;
+ font-family:system-ui,sans-serif;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ overflow-x:hidden
+}
+
+.app{
+ width:100%;
+ max-width:480px;
+ text-align:center
+}
+
+h1{
+ font-size:32px;
+ margin:0 0 5px;
+ letter-spacing:-1px
+}
+
+.sub{
+ color:#aab2af;
+ margin-bottom:25px;
+ font-size:14px
+}
+
+.wheel-wrap{
+ position:relative;
+ width:min(88vw,370px);
+ aspect-ratio:1;
+ margin:0 auto 25px
+}
+
+#wheel{
+ width:100%;
+ height:100%;
+ filter:drop-shadow(0 12px 25px #0008)
+}
+
+.pointer{
+ position:absolute;
+ top:-7px;
+ left:50%;
+ transform:translateX(-50%);
+ width:0;
+ height:0;
+ border-left:17px solid transparent;
+ border-right:17px solid transparent;
+ border-top:36px solid #fff;
+ z-index:2;
+ filter:drop-shadow(0 3px 4px #0008)
+}
+
+.controls{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:22px;
+ margin:12px 0 24px
+}
+
+.count{
+ font-size:20px;
+ font-weight:700;
+ min-width:110px
+}
+
+.count small{
+ display:block;
+ color:#9da8a3;
+ font-size:11px;
+ font-weight:400
+}
+
+.adjust{
+ width:58px;
+ height:68px;
+ border-radius:17px;
+ border:1px solid #53605a;
+ background:#303936;
+ color:white;
+ font-size:32px;
+ cursor:pointer;
+ transition:background .2s,transform .15s
+}
+
+.adjust:active{
+ transform:scale(.94);
+ background:#46564d
+}
+
+.adjust:disabled{
+ opacity:.3;
+ cursor:default
+}
+
+button{
+ touch-action:manipulation
+}
+
+.spin{
+ width:100%;
+ padding:19px;
+ border:0;
+ border-radius:17px;
+ background:linear-gradient(135deg,#a4d66c,#64a85e);
+ color:#17221a;
+ font-size:19px;
+ font-weight:850;
+ cursor:pointer;
+ box-shadow:0 6px 20px #0004;
+ transition:transform .15s,filter .15s
+}
+
+.spin:active{
+ transform:scale(.97)
+}
+
+.spin:disabled{
+ opacity:.55
+}
+
+.result{
+ margin-top:22px;
+ padding:20px;
+ border-radius:18px;
+ background:#293b31;
+ border:1px solid #56795e;
+ display:none;
+ animation:appear .5s ease
+}
+
+.result.show{
+ display:block
+}
+
+.result small{
+ color:#b7cdbb;
+ letter-spacing:2px
+}
+
+.result strong{
+ display:block;
+ font-size:65px;
+ color:#c5ee91;
+ line-height:1.2
+}
+
+.result p{
+ margin:8px 0 0;
+ color:#d4dfd5
+}
+
+@keyframes appear{
+ from{
+  opacity:0;
+  transform:translateY(12px) scale(.94)
+ }
+ to{
+  opacity:1;
+  transform:translateY(0) scale(1)
+ }
+}
+
+.hint{
+ color:#77817c;
+ font-size:12px;
+ margin-top:22px
+}
+
+#confetti{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:10
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<main class="app">
+
+ <h1>🎡 Entscheidungsrad</h1>
+ <div class="sub">
+  Manchmal darf einfach das Schicksal entscheiden.
+ </div>
+
+ <div class="wheel-wrap">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="700" height="700"></canvas>
+ </div>
+
+ <div class="controls">
+
+  <button class="adjust" id="minus" aria-label="Option entfernen">
+   −
+  </button>
+
+  <div class="count">
+   <span id="number">4</span>
+   <small>MÖGLICHKEITEN</small>
+  </div>
+
+  <button class="adjust" id="plus" aria-label="Option hinzufügen">
+   +
+  </button>
+
+ </div>
+
+ <button class="spin" id="spin">
+  🎲 RAD DREHEN
+ </button>
+
+ <div class="result" id="result">
+  <small>DIE ENTSCHEIDUNG IST GEFALLEN</small>
+  <strong id="winner">A</strong>
+  <p>Das Rad hat gesprochen. 😎</p>
+ </div>
+
+ <div class="hint">
+  2 bis 5 Möglichkeiten · Zufällige Auswahl
+ </div>
+
+</main>
+
+<script>
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+
+const minus=document.getElementById("minus");
+const plus=document.getElementById("plus");
+const spin=document.getElementById("spin");
+const result=document.getElementById("result");
+const winner=document.getElementById("winner");
+const number=document.getElementById("number");
+
+const letters=["A","B","C","D","E"];
+
+const colors=[
+ "#e76f51",
+ "#e9c46a",
+ "#2a9d8f",
+ "#6589c6",
+ "#a77bc8"
+];
+
+let count=4;
+let rotation=0;
+let spinning=false;
+
+function draw(){
+
+ const cx=350;
+ const cy=350;
+ const r=320;
+ const slice=Math.PI*2/count;
+
+ ctx.clearRect(0,0,700,700);
+
+ for(let i=0;i<count;i++){
+
+  const start=rotation+i*slice-Math.PI/2;
+  const end=start+slice;
+
+  ctx.beginPath();
+  ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,r,start,end);
+  ctx.closePath();
+
+  ctx.fillStyle=colors[i];
+  ctx.fill();
+
+  ctx.strokeStyle="#202729";
+  ctx.lineWidth=7;
+  ctx.stroke();
+
+  const mid=start+slice/2;
+
+  ctx.save();
+
+  ctx.translate(
+   cx+Math.cos(mid)*205,
+   cy+Math.sin(mid)*205
+  );
+
+  ctx.rotate(mid+Math.PI/2);
+
+  ctx.fillStyle="#18201e";
+  ctx.font=count>4?
+   "bold 48px system-ui":
+   "bold 58px system-ui";
+
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(letters[i],0,0);
+
+  ctx.restore();
+ }
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,35,0,Math.PI*2);
+ ctx.fillStyle="#f5f0df";
+ ctx.fill();
+
+ ctx.strokeStyle="#27312b";
+ ctx.lineWidth=8;
+ ctx.stroke();
+}
+
+function update(){
+
+ number.textContent=count;
+
+ minus.disabled=count<=2||spinning;
+ plus.disabled=count>=5||spinning;
+
+ draw();
+}
+
+minus.onclick=()=>{
+
+ if(count>2&&!spinning){
+
+  count--;
+
+  result.classList.remove("show");
+
+  update();
+ }
+};
+
+plus.onclick=()=>{
+
+ if(count<5&&!spinning){
+
+  count++;
+
+  result.classList.remove("show");
+
+  update();
+ }
+};
+
+// KONFETTI
+
+const confettiCanvas=document.getElementById("confetti");
+const cctx=confettiCanvas.getContext("2d");
+
+let particles=[];
+let confettiRunning=false;
+
+function resizeConfetti(){
+
+ confettiCanvas.width=
+  window.innerWidth*devicePixelRatio;
+
+ confettiCanvas.height=
+  window.innerHeight*devicePixelRatio;
+
+ cctx.setTransform(
+  devicePixelRatio,0,0,devicePixelRatio,0,0
+ );
+}
+
+window.addEventListener("resize",resizeConfetti);
+resizeConfetti();
+
+function launchConfetti(){
+
+ const w=window.innerWidth;
+ const h=window.innerHeight;
+
+ const palette=[
+  "#ff595e",
+  "#ffca3a",
+  "#8ac926",
+  "#1982c4",
+  "#c77dff",
+  "#ffffff",
+  "#ff70a6"
+ ];
+
+ for(let i=0;i<190;i++){
+
+  particles.push({
+
+   x:w/2+(Math.random()-.5)*w*.65,
+   y:h*.35+Math.random()*h*.2,
+
+   vx:(Math.random()-.5)*12,
+   vy:-Math.random()*13-3,
+
+   size:Math.random()*8+4,
+   color:palette[
+    Math.floor(Math.random()*palette.length)
+   ],
+
+   rotation:Math.random()*Math.PI,
+   spin:(Math.random()-.5)*.2,
+
+   gravity:.19+Math.random()*.12,
+   life:Math.random()*100+100
+  });
+ }
+
+ if(!confettiRunning){
+
+  confettiRunning=true;
+  requestAnimationFrame(animateConfetti);
+ }
+}
+
+function animateConfetti(){
+
+ const w=window.innerWidth;
+ const h=window.innerHeight;
+
+ cctx.clearRect(0,0,w,h);
+
+ particles=particles.filter(
+  p=>p.life>0&&p.y<h+30
+ );
+
+ for(const p of particles){
+
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=p.gravity;
+  p.vx*=.995;
+  p.rotation+=p.spin;
+  p.life--;
+
+  cctx.save();
+
+  cctx.translate(p.x,p.y);
+  cctx.rotate(p.rotation);
+  cctx.globalAlpha=Math.min(1,p.life/25);
+  cctx.fillStyle=p.color;
+
+  cctx.fillRect(
+   -p.size/2,
+   -p.size/2,
+   p.size,
+   p.size*.65
+  );
+
+  cctx.restore();
+ }
+
+ if(particles.length){
+
+  requestAnimationFrame(animateConfetti);
+
+ }else{
+
+  cctx.clearRect(0,0,w,h);
+  confettiRunning=false;
+ }
+}
+
+// DREHEN
+
+spin.onclick=()=>{
+
+ if(spinning)return;
+
+ spinning=true;
+
+ result.classList.remove("show");
+
+ update();
+
+ spin.disabled=true;
+ spin.textContent="✨ DAS SCHICKSAL ENTSCHEIDET ...";
+
+ const slice=2*Math.PI/count;
+
+ const selected=Math.floor(Math.random()*count);
+
+ const target=
+  -Math.PI/2-(selected+.5)*slice;
+
+ const current=rotation;
+
+ const normalized=
+  ((target-current)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+
+ const extra=
+  8*Math.PI+(Math.random()*2*Math.PI);
+
+ const finalRotation=
+  current+extra+normalized;
+
+ const start=performance.now();
+ const duration=4800;
+
+ function animate(now){
+
+  const progress=Math.min(
+   (now-start)/duration,1
+  );
+
+  const eased=1-Math.pow(1-progress,5);
+
+  rotation=
+   current+(finalRotation-current)*eased;
+
+  draw();
+
+  if(progress<1){
+
+   requestAnimationFrame(animate);
+
+  }else{
+
+   rotation=finalRotation%(2*Math.PI);
+
+   draw();
+
+   spinning=false;
+   spin.disabled=false;
+
+   spin.textContent="🔄 NOCHMAL DREHEN";
+
+   winner.textContent=letters[selected];
+
+   result.classList.add("show");
+
+   update();
+
+   launchConfetti();
+  }
+ }
+
+ requestAnimationFrame(animate);
+};
+
+update();
+
+</script>
+
+</body>
+</html>
