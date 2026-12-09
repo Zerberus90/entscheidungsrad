@@ -3,195 +3,255 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#191d20">
-<title>Entscheidungsrad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#202326">
+<title>Entscheidungszentrale 🎡</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- min-height:100vh;
- background:radial-gradient(circle at 50% 35%,#30383a,#191d20 70%);
- color:#f5f5f0;
- font-family:system-ui,sans-serif;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
- overflow-x:hidden
+:root {
+    --bg: #202326;
+    --panel: #2b3033;
+    --text: #f5f5f5;
+    --muted: #aeb5b8;
 }
 
-.app{
- width:100%;
- max-width:480px;
- text-align:center
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    background:
+        radial-gradient(circle at 15% 10%, #39453d 0, transparent 35%),
+        radial-gradient(circle at 90% 80%, #38334b 0, transparent 35%),
+        var(--bg);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+    min-height: 100vh;
 }
 
-h1{
- font-size:32px;
- margin:0 0 5px;
- letter-spacing:-1px
+.container {
+    max-width: 520px;
+    margin: auto;
 }
 
-.sub{
- color:#aab2af;
- margin-bottom:25px;
- font-size:14px
+header {
+    text-align: center;
+    margin: 15px 0 30px;
 }
 
-.wheel-wrap{
- position:relative;
- width:min(88vw,370px);
- aspect-ratio:1;
- margin:0 auto 25px
+h1 { font-size: 30px; margin: 0 0 8px; }
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
 }
 
-#wheel{
- width:100%;
- height:100%;
- filter:drop-shadow(0 12px 25px #0008)
+.panel {
+    background: rgba(43,48,51,.94);
+    border: 1px solid #444b4e;
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px #0003;
 }
 
-.pointer{
- position:absolute;
- top:-7px;
- left:50%;
- transform:translateX(-50%);
- width:0;
- height:0;
- border-left:17px solid transparent;
- border-right:17px solid transparent;
- border-top:36px solid #fff;
- z-index:2;
- filter:drop-shadow(0 3px 4px #0008)
+h2 { margin: 0 0 8px; font-size: 21px; }
+
+.description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
 }
 
-.controls{
- display:flex;
- align-items:center;
- justify-content:center;
- gap:22px;
- margin:12px 0 24px
+.count-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    margin: 20px 0;
 }
 
-.count{
- font-size:20px;
- font-weight:700;
- min-width:110px
+.arrow {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #41494b;
+    color: white;
+    font-size: 25px;
 }
 
-.count small{
- display:block;
- color:#9da8a3;
- font-size:11px;
- font-weight:400
+.arrow:disabled {
+    opacity: .3;
+    cursor: not-allowed;
 }
 
-.adjust{
- width:58px;
- height:68px;
- border-radius:17px;
- border:1px solid #53605a;
- background:#303936;
- color:white;
- font-size:32px;
- cursor:pointer;
- transition:background .2s,transform .15s
+.count-display {
+    text-align: center;
+    min-width: 95px;
 }
 
-.adjust:active{
- transform:scale(.94);
- background:#46564d
+.count-number {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.1;
 }
 
-.adjust:disabled{
- opacity:.3;
- cursor:default
+.count-label {
+    color: var(--muted);
+    font-size: 12px;
 }
 
-button{
- touch-action:manipulation
+.one-choice-message {
+    display: none;
+    text-align: center;
+    color: #f0c879;
+    font-weight: 800;
+    font-size: 14px;
+    margin: 12px 0 18px;
+    animation: messagePop .4s ease;
 }
 
-.spin{
- width:100%;
- padding:19px;
- border:0;
- border-radius:17px;
- background:linear-gradient(135deg,#a4d66c,#64a85e);
- color:#17221a;
- font-size:19px;
- font-weight:850;
- cursor:pointer;
- box-shadow:0 6px 20px #0004;
- transition:transform .15s,filter .15s
+@keyframes messagePop {
+    from { opacity: 0; transform: scale(.85); }
+    to { opacity: 1; transform: scale(1); }
 }
 
-.spin:active{
- transform:scale(.97)
+.letters {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+    margin: 15px 0 22px;
 }
 
-.spin:disabled{
- opacity:.55
+.letter {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    color: white;
+    background: #41494b;
+    opacity: .3;
 }
 
-.result{
- margin-top:22px;
- padding:20px;
- border-radius:18px;
- background:#293b31;
- border:1px solid #56795e;
- display:none;
- animation:appear .5s ease
+.letter.active { opacity: 1; }
+
+.wheel-area {
+    position: relative;
+    width: min(100%, 340px);
+    aspect-ratio: 1;
+    margin: 15px auto 25px;
 }
 
-.result.show{
- display:block
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 8px 12px #0005);
 }
 
-.result small{
- color:#b7cdbb;
- letter-spacing:2px
+.pointer {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    width: 0;
+    height: 0;
+    border-left: 17px solid transparent;
+    border-right: 17px solid transparent;
+    border-top: 35px solid white;
+    filter: drop-shadow(0 3px 4px #0008);
 }
 
-.result strong{
- display:block;
- font-size:65px;
- color:#c5ee91;
- line-height:1.2
+button {
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 750;
+    transition: transform .15s, filter .15s;
 }
 
-.result p{
- margin:8px 0 0;
- color:#d4dfd5
+button:active { transform: scale(.96); }
+
+.main-btn {
+    width: 100%;
+    padding: 17px;
+    border-radius: 15px;
+    background: linear-gradient(135deg,#83c77c,#b3db79);
+    color: #172019;
+    font-size: 17px;
 }
 
-@keyframes appear{
- from{
-  opacity:0;
-  transform:translateY(12px) scale(.94)
- }
- to{
-  opacity:1;
-  transform:translateY(0) scale(1)
- }
+.main-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
-.hint{
- color:#77817c;
- font-size:12px;
- margin-top:22px
+.yesno-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 25px 0;
 }
 
-#confetti{
- position:fixed;
- inset:0;
- width:100%;
- height:100%;
- pointer-events:none;
- z-index:10
+.yesno {
+    flex: 1;
+    min-height: 110px;
+    max-width: 145px;
+    border-radius: 20px;
+    color: white;
+    font-size: 25px;
+    font-weight: 900;
+    box-shadow: 0 8px 15px #0004;
+    transition: background .2s, transform .2s;
+}
+
+.yesno.selected {
+    transform: scale(1.09) rotate(-3deg);
+    outline: 4px solid white;
+    outline-offset: 3px;
+}
+
+.yesno.winner {
+    animation: winner .6s ease infinite alternate;
+}
+
+@keyframes winner {
+    from { transform: scale(1.05) rotate(-3deg); }
+    to { transform: scale(1.14) rotate(3deg); }
+}
+
+.yesno-result {
+    text-align: center;
+    min-height: 55px;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 10px 0;
+}
+
+footer {
+    text-align: center;
+    color: #8d9698;
+    font-size: 12px;
+    padding: 10px;
+}
+
+#confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+}
+
+@media(max-width:380px) {
+    body { padding: 12px; }
+    .panel { padding: 15px; }
+    h1 { font-size: 26px; }
 }
 </style>
 </head>
@@ -200,366 +260,382 @@ button{
 
 <canvas id="confetti"></canvas>
 
-<main class="app">
+<div class="container">
 
- <h1>🎡 Entscheidungsrad</h1>
- <div class="sub">
-  Manchmal darf einfach das Schicksal entscheiden.
- </div>
+<header>
+    <h1>🎡 Entscheidungszentrale</h1>
+    <div class="subtitle">Keine Ahnung? Kein Problem. Hier wird für dich entschieden!</div>
+</header>
 
- <div class="wheel-wrap">
-  <div class="pointer"></div>
-  <canvas id="wheel" width="700" height="700"></canvas>
- </div>
+<section class="panel">
 
- <div class="controls">
+    <h2>🎯 Das Wahlrad</h2>
+    <div class="description">
+        Wie viele Möglichkeiten sollen zur Auswahl stehen?
+    </div>
 
-  <button class="adjust" id="minus" aria-label="Option entfernen">
-   −
-  </button>
+    <div class="count-control">
+        <button class="arrow" id="minus" aria-label="Weniger">−</button>
 
-  <div class="count">
-   <span id="number">4</span>
-   <small>MÖGLICHKEITEN</small>
-  </div>
+        <div class="count-display">
+            <div class="count-number" id="count">3</div>
+            <div class="count-label">Entscheidungen</div>
+        </div>
 
-  <button class="adjust" id="plus" aria-label="Option hinzufügen">
-   +
-  </button>
+        <button class="arrow" id="plus" aria-label="Mehr">+</button>
+    </div>
 
- </div>
+    <div class="one-choice-message" id="oneChoiceMessage">
+         Das wird eine harte Entscheidung werden - hoffen wir das beste!
+    </div>
 
- <button class="spin" id="spin">
-  🎲 RAD DREHEN
- </button>
+    <div class="letters" id="letters">
+        <div class="letter active">A</div>
+        <div class="letter active">B</div>
+        <div class="letter active">C</div>
+        <div class="letter">D</div>
+        <div class="letter">E</div>
+    </div>
 
- <div class="result" id="result">
-  <small>DIE ENTSCHEIDUNG IST GEFALLEN</small>
-  <strong id="winner">A</strong>
-  <p>Das Rad hat gesprochen. 😎</p>
- </div>
+    <div class="wheel-area">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="600" height="600"></canvas>
+    </div>
 
- <div class="hint">
-  2 bis 5 Möglichkeiten · Zufällige Auswahl
- </div>
+    <button class="main-btn" id="spinBtn">
+        🎲 Jetzt entscheiden!
+    </button>
 
-</main>
+</section>
+
+<section class="panel">
+
+    <h2>🤔 Ja oder Nein?</h2>
+    <div class="description">
+        Manchmal braucht man einfach eine Antwort.
+        Keine Diskussion. Kein Grübeln. Nur Schicksal.
+    </div>
+
+    <div class="yesno-area">
+        <button class="yesno" id="yes">JA!</button>
+        <button class="yesno" id="no">NEIN!</button>
+    </div>
+
+    <button class="main-btn" id="yesnoBtn">
+        🎭 Schicksal entscheiden lassen
+    </button>
+
+    <div class="yesno-result" id="yesnoResult">
+        Was wird es wohl werden? 👀
+    </div>
+
+</section>
+
+<footer>Made for Serotonina ❤️</footer>
+
+</div>
 
 <script>
-const canvas=document.getElementById("wheel");
-const ctx=canvas.getContext("2d");
 
-const minus=document.getElementById("minus");
-const plus=document.getElementById("plus");
-const spin=document.getElementById("spin");
-const result=document.getElementById("result");
-const winner=document.getElementById("winner");
-const number=document.getElementById("number");
+// =====================================
+// WAHLRAD
+// =====================================
 
-const letters=["A","B","C","D","E"];
+let count = 3;
+let active = ["A","B","C"];
+let colors = [];
+let rotation = 0;
+let spinning = false;
 
-const colors=[
- "#e76f51",
- "#e9c46a",
- "#2a9d8f",
- "#6589c6",
- "#a77bc8"
-];
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const spinBtn = document.getElementById("spinBtn");
 
-let count=4;
-let rotation=0;
-let spinning=false;
-
-function draw(){
-
- const cx=350;
- const cy=350;
- const r=320;
- const slice=Math.PI*2/count;
-
- ctx.clearRect(0,0,700,700);
-
- for(let i=0;i<count;i++){
-
-  const start=rotation+i*slice-Math.PI/2;
-  const end=start+slice;
-
-  ctx.beginPath();
-  ctx.moveTo(cx,cy);
-  ctx.arc(cx,cy,r,start,end);
-  ctx.closePath();
-
-  ctx.fillStyle=colors[i];
-  ctx.fill();
-
-  ctx.strokeStyle="#202729";
-  ctx.lineWidth=7;
-  ctx.stroke();
-
-  const mid=start+slice/2;
-
-  ctx.save();
-
-  ctx.translate(
-   cx+Math.cos(mid)*205,
-   cy+Math.sin(mid)*205
-  );
-
-  ctx.rotate(mid+Math.PI/2);
-
-  ctx.fillStyle="#18201e";
-  ctx.font=count>4?
-   "bold 48px system-ui":
-   "bold 58px system-ui";
-
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
-  ctx.fillText(letters[i],0,0);
-
-  ctx.restore();
- }
-
- ctx.beginPath();
- ctx.arc(cx,cy,35,0,Math.PI*2);
- ctx.fillStyle="#f5f0df";
- ctx.fill();
-
- ctx.strokeStyle="#27312b";
- ctx.lineWidth=8;
- ctx.stroke();
+function randomColor() {
+    return `hsl(${Math.floor(Math.random()*360)},75%,57%)`;
 }
 
-function update(){
-
- number.textContent=count;
-
- minus.disabled=count<=2||spinning;
- plus.disabled=count>=5||spinning;
-
- draw();
+function newColors() {
+    colors = active.map(() => randomColor());
 }
 
-minus.onclick=()=>{
+function drawWheel() {
+    ctx.clearRect(0,0,600,600);
 
- if(count>2&&!spinning){
+    const cx = 300;
+    const cy = 300;
+    const radius = 280;
+    const slice = Math.PI*2/active.length;
 
-  count--;
+    active.forEach((letter,i) => {
+        const start = rotation + i*slice - Math.PI/2;
+        const end = start + slice;
 
-  result.classList.remove("show");
+        ctx.beginPath();
+        ctx.moveTo(cx,cy);
+        ctx.arc(cx,cy,radius,start,end);
+        ctx.closePath();
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#202326";
+        ctx.stroke();
 
-  update();
- }
-};
+        const middle = start + slice/2;
 
-plus.onclick=()=>{
+        ctx.save();
+        ctx.translate(
+            cx + Math.cos(middle)*radius*.62,
+            cy + Math.sin(middle)*radius*.62
+        );
 
- if(count<5&&!spinning){
+        ctx.fillStyle = "white";
+        ctx.font = "bold 62px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "#0008";
+        ctx.shadowBlur = 5;
+        ctx.fillText(letter,0,0);
+        ctx.restore();
+    });
 
-  count++;
+    ctx.beginPath();
+    ctx.arc(cx,cy,35,0,Math.PI*2);
+    ctx.fillStyle = "#202326";
+    ctx.fill();
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+}
 
-  result.classList.remove("show");
+function updateCount() {
+    document.getElementById("count").textContent = count;
 
-  update();
- }
-};
+    document.getElementById("minus").disabled = count <= 1;
+    document.getElementById("plus").disabled = count >= 5;
 
+    document.getElementById("oneChoiceMessage").style.display =
+        count === 1 ? "block" : "none";
+
+    active = ["A","B","C","D","E"].slice(0,count);
+
+    document.querySelectorAll(".letter").forEach((el,i) => {
+        el.classList.toggle("active",i < count);
+    });
+
+    newColors();
+    drawWheel();
+}
+
+document.getElementById("minus").addEventListener("click",() => {
+    if(spinning || count <= 1) return;
+    count--;
+    updateCount();
+});
+
+document.getElementById("plus").addEventListener("click",() => {
+    if(spinning || count >= 5) return;
+    count++;
+    updateCount();
+});
+
+spinBtn.addEventListener("click",() => {
+    if(spinning) return;
+
+    spinning = true;
+    spinBtn.disabled = true;
+
+    newColors();
+    drawWheel();
+
+    const winner = Math.floor(Math.random()*active.length);
+    const slice = Math.PI*2/active.length;
+
+    const targetAngle = -(winner + .5)*slice;
+    const currentAngle = ((rotation%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
+
+    let difference = targetAngle-currentAngle;
+    difference = ((difference%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
+
+    const extraSpins = (6+Math.random()*3)*Math.PI*2;
+    const startRotation = rotation;
+    const endRotation = rotation+extraSpins+difference;
+
+    const duration = 4500;
+    const start = performance.now();
+
+    function animate(now) {
+        const progress = Math.min((now-start)/duration,1);
+        const ease = 1-Math.pow(1-progress,4);
+
+        rotation = startRotation+(endRotation-startRotation)*ease;
+        drawWheel();
+
+        if(progress < 1) {
+            requestAnimationFrame(animate);
+        } else {
+            rotation = endRotation;
+            drawWheel();
+            spinning = false;
+            spinBtn.disabled = false;
+            launchConfetti();
+        }
+    }
+
+    requestAnimationFrame(animate);
+});
+
+
+// =====================================
+// JA / NEIN
+// =====================================
+
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const yesnoBtn = document.getElementById("yesnoBtn");
+const yesnoResult = document.getElementById("yesnoResult");
+
+let yesnoRunning = false;
+
+function colorYesNo() {
+    yes.style.background = randomColor();
+    no.style.background = randomColor();
+}
+
+colorYesNo();
+
+function cheekyMessage() {
+    if(yesnoRunning) return;
+
+    yesnoResult.style.animation = "none";
+    void yesnoResult.offsetWidth;
+
+    yesnoResult.textContent =
+        " Hey, ob ja oder nein ist meine Aufgabe!";
+
+    yesnoResult.style.animation = "messagePop .4s ease";
+}
+
+yes.addEventListener("click",cheekyMessage);
+no.addEventListener("click",cheekyMessage);
+
+yesnoBtn.addEventListener("click",() => {
+    if(yesnoRunning) return;
+
+    yesnoRunning = true;
+    yesnoBtn.disabled = true;
+
+    yes.classList.remove("selected","winner");
+    no.classList.remove("selected","winner");
+
+    yesnoResult.style.animation = "none";
+    yesnoResult.textContent = "Das Universum überlegt ... 🤔";
+
+    let counter = 0;
+    const winner = Math.random() < .5 ? yes : no;
+
+    function flicker() {
+        yes.classList.remove("selected");
+        no.classList.remove("selected");
+
+        const current = counter%2 === 0 ? yes : no;
+        current.classList.add("selected");
+
+        counter++;
+
+        if(counter < 18) {
+            setTimeout(flicker,70+counter*13);
+        } else {
+            yes.classList.remove("selected");
+            no.classList.remove("selected");
+
+            winner.classList.add("winner");
+
+            yesnoResult.textContent =
+                winner === yes ? "🎉 JA! Mach es!" : "🙅 NEIN! Lass es!";
+
+            colorYesNo();
+            launchConfetti();
+
+            yesnoRunning = false;
+            yesnoBtn.disabled = false;
+        }
+    }
+
+    flicker();
+});
+
+
+// =====================================
 // KONFETTI
+// =====================================
 
-const confettiCanvas=document.getElementById("confetti");
-const cctx=confettiCanvas.getContext("2d");
+const confettiCanvas = document.getElementById("confetti");
+const cctx = confettiCanvas.getContext("2d");
 
-let particles=[];
-let confettiRunning=false;
+let particles = [];
+let confettiRunning = false;
 
-function resizeConfetti(){
-
- confettiCanvas.width=
-  window.innerWidth*devicePixelRatio;
-
- confettiCanvas.height=
-  window.innerHeight*devicePixelRatio;
-
- cctx.setTransform(
-  devicePixelRatio,0,0,devicePixelRatio,0,0
- );
+function resizeConfetti() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
 }
 
 window.addEventListener("resize",resizeConfetti);
 resizeConfetti();
 
-function launchConfetti(){
+function launchConfetti() {
+    const colors = Array.from({length:10},randomColor);
 
- const w=window.innerWidth;
- const h=window.innerHeight;
+    for(let i=0;i<150;i++) {
+        particles.push({
+            x:Math.random()*confettiCanvas.width,
+            y:-20-Math.random()*200,
+            size:4+Math.random()*7,
+            color:colors[Math.floor(Math.random()*colors.length)],
+            speed:3+Math.random()*6,
+            drift:Math.random()*4-2,
+            rotation:Math.random()*6,
+            spin:Math.random()*.2-.1
+        });
+    }
 
- const palette=[
-  "#ff595e",
-  "#ffca3a",
-  "#8ac926",
-  "#1982c4",
-  "#c77dff",
-  "#ffffff",
-  "#ff70a6"
- ];
-
- for(let i=0;i<190;i++){
-
-  particles.push({
-
-   x:w/2+(Math.random()-.5)*w*.65,
-   y:h*.35+Math.random()*h*.2,
-
-   vx:(Math.random()-.5)*12,
-   vy:-Math.random()*13-3,
-
-   size:Math.random()*8+4,
-   color:palette[
-    Math.floor(Math.random()*palette.length)
-   ],
-
-   rotation:Math.random()*Math.PI,
-   spin:(Math.random()-.5)*.2,
-
-   gravity:.19+Math.random()*.12,
-   life:Math.random()*100+100
-  });
- }
-
- if(!confettiRunning){
-
-  confettiRunning=true;
-  requestAnimationFrame(animateConfetti);
- }
+    if(!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(animateConfetti);
+    }
 }
 
-function animateConfetti(){
+function animateConfetti() {
+    cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
 
- const w=window.innerWidth;
- const h=window.innerHeight;
+    particles.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.rotation += p.spin;
 
- cctx.clearRect(0,0,w,h);
+        cctx.save();
+        cctx.translate(p.x,p.y);
+        cctx.rotate(p.rotation);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+        cctx.restore();
+    });
 
- particles=particles.filter(
-  p=>p.life>0&&p.y<h+30
- );
+    particles = particles.filter(p => p.y < confettiCanvas.height+30);
 
- for(const p of particles){
-
-  p.x+=p.vx;
-  p.y+=p.vy;
-  p.vy+=p.gravity;
-  p.vx*=.995;
-  p.rotation+=p.spin;
-  p.life--;
-
-  cctx.save();
-
-  cctx.translate(p.x,p.y);
-  cctx.rotate(p.rotation);
-  cctx.globalAlpha=Math.min(1,p.life/25);
-  cctx.fillStyle=p.color;
-
-  cctx.fillRect(
-   -p.size/2,
-   -p.size/2,
-   p.size,
-   p.size*.65
-  );
-
-  cctx.restore();
- }
-
- if(particles.length){
-
-  requestAnimationFrame(animateConfetti);
-
- }else{
-
-  cctx.clearRect(0,0,w,h);
-  confettiRunning=false;
- }
+    if(particles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+    } else {
+        confettiRunning = false;
+    }
 }
 
-// DREHEN
 
-spin.onclick=()=>{
+// START
 
- if(spinning)return;
-
- spinning=true;
-
- result.classList.remove("show");
-
- update();
-
- spin.disabled=true;
- spin.textContent="✨ DAS SCHICKSAL ENTSCHEIDET ...";
-
- const slice=2*Math.PI/count;
-
- const selected=Math.floor(Math.random()*count);
-
- const target=
-  -Math.PI/2-(selected+.5)*slice;
-
- const current=rotation;
-
- const normalized=
-  ((target-current)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
-
- const extra=
-  8*Math.PI+(Math.random()*2*Math.PI);
-
- const finalRotation=
-  current+extra+normalized;
-
- const start=performance.now();
- const duration=4800;
-
- function animate(now){
-
-  const progress=Math.min(
-   (now-start)/duration,1
-  );
-
-  const eased=1-Math.pow(1-progress,5);
-
-  rotation=
-   current+(finalRotation-current)*eased;
-
-  draw();
-
-  if(progress<1){
-
-   requestAnimationFrame(animate);
-
-  }else{
-
-   rotation=finalRotation%(2*Math.PI);
-
-   draw();
-
-   spinning=false;
-   spin.disabled=false;
-
-   spin.textContent="🔄 NOCHMAL DREHEN";
-
-   winner.textContent=letters[selected];
-
-   result.classList.add("show");
-
-   update();
-
-   launchConfetti();
-  }
- }
-
- requestAnimationFrame(animate);
-};
-
-update();
+updateCount();
 
 </script>
-
 </body>
 </html>
