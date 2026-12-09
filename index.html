@@ -371,7 +371,7 @@ footer {
     </div>
 
     <div class="one-choice-message" id="oneChoiceMessage">
-         😏 Das nennst du eine Entscheidung?!
+          Das nennst du eine Entscheidung?!
     </div>
 
     <div class="letters" id="letters">
@@ -493,7 +493,7 @@ function setMascot(state, message, resetAfter = 0) {
     if(resetAfter > 0) {
         mascotResetTimer = setTimeout(() => {
             mascot.classList.remove("spinning", "drama", "cheering");
-            mascotMessage.textContent = "Na los. Ich bin bereit für dein nächstes Entscheidungsdrama. 😏";
+            mascotMessage.textContent = "Na los. Ich bin bereit für dein nächstes Entscheidungsdrama.";
         }, resetAfter);
     }
 }
@@ -670,7 +670,7 @@ function cheekyMessage() {
     void yesnoResult.offsetWidth;
 
     yesnoResult.textContent =
-        "😏 Hey, ob ja oder nein ist meine Aufgabe!";
+        "Hey, ob ja oder nein ist meine Aufgabe!";
 
     setMascot("", "Finger weg von den Antworten! Das ist MEIN Job. 😤");
     yesnoResult.style.animation = "messagePop .4s ease";
