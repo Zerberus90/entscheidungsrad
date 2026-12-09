@@ -8,190 +8,229 @@
 <title>Entscheidungsrad</title>
 
 <style>
+:root{
+ --bg:#191d20;
+ --panel:#252c2e;
+ --panel2:#30393a;
+ --text:#f5f5f0;
+ --muted:#aab2af;
+ --border:#46504e;
+ --accent:#a4d66c;
+ --accent2:#64a85e;
+ --result:#293b31;
+ --shadow:#0008;
+}
+body.light{
+ --bg:#eef1ed;
+ --panel:#ffffff;
+ --panel2:#e1e8e1;
+ --text:#202923;
+ --muted:#69766e;
+ --border:#cbd5cc;
+ --accent:#6caa50;
+ --accent2:#478b45;
+ --result:#e0efdf;
+ --shadow:#263b2520;
+}
 *{box-sizing:border-box}
-
 body{
  margin:0;
  min-height:100vh;
- background:radial-gradient(circle at 50% 35%,#30383a,#191d20 70%);
- color:#f5f5f0;
- font-family:system-ui,sans-serif;
+ background:radial-gradient(circle at 50% 25%,var(--panel2),var(--bg) 70%);
+ color:var(--text);
+ font-family:system-ui,-apple-system,sans-serif;
  display:flex;
- align-items:center;
  justify-content:center;
- padding:20px;
- overflow-x:hidden
+ align-items:center;
+ padding:22px 18px;
+ transition:background .3s,color .3s;
+ overflow-x:hidden;
 }
-
 .app{
  width:100%;
  max-width:480px;
- text-align:center
+ text-align:center;
 }
-
+.topbar{
+ display:flex;
+ justify-content:flex-end;
+ gap:9px;
+ margin-bottom:15px;
+}
+.icon-btn{
+ width:43px;
+ height:43px;
+ border:1px solid var(--border);
+ background:var(--panel);
+ color:var(--text);
+ border-radius:14px;
+ font-size:19px;
+ cursor:pointer;
+}
 h1{
- font-size:32px;
- margin:0 0 5px;
- letter-spacing:-1px
+ font-size:34px;
+ margin:0;
+ letter-spacing:-1.5px;
 }
-
 .sub{
- color:#aab2af;
- margin-bottom:25px;
- font-size:14px
+ color:var(--muted);
+ font-size:14px;
+ margin:7px 0 25px;
 }
-
 .wheel-wrap{
  position:relative;
  width:min(88vw,370px);
  aspect-ratio:1;
- margin:0 auto 25px
+ margin:0 auto 25px;
 }
-
 #wheel{
  width:100%;
  height:100%;
- filter:drop-shadow(0 12px 25px #0008)
+ filter:drop-shadow(0 13px 22px var(--shadow));
 }
-
 .pointer{
  position:absolute;
- top:-7px;
+ top:-8px;
  left:50%;
  transform:translateX(-50%);
  width:0;
  height:0;
- border-left:17px solid transparent;
- border-right:17px solid transparent;
- border-top:36px solid #fff;
+ border-left:18px solid transparent;
+ border-right:18px solid transparent;
+ border-top:39px solid var(--text);
  z-index:2;
- filter:drop-shadow(0 3px 4px #0008)
+ filter:drop-shadow(0 3px 4px var(--shadow));
 }
-
 .controls{
  display:flex;
  align-items:center;
  justify-content:center;
- gap:22px;
- margin:12px 0 24px
+ gap:25px;
+ margin:12px 0 23px;
 }
-
 .count{
- font-size:20px;
- font-weight:700;
- min-width:110px
+ min-width:110px;
+ font-size:23px;
+ font-weight:800;
 }
-
 .count small{
  display:block;
- color:#9da8a3;
- font-size:11px;
- font-weight:400
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:1.5px;
+ font-weight:500;
 }
-
 .adjust{
- width:58px;
- height:68px;
- border-radius:17px;
- border:1px solid #53605a;
- background:#303936;
- color:white;
- font-size:32px;
+ width:62px;
+ height:70px;
+ border-radius:18px;
+ border:1px solid var(--border);
+ background:var(--panel);
+ color:var(--text);
+ font-size:34px;
  cursor:pointer;
- transition:background .2s,transform .15s
+ transition:transform .15s,background .2s;
 }
-
-.adjust:active{
+.adjust:active,.icon-btn:active,.secondary:active{
  transform:scale(.94);
- background:#46564d
 }
-
 .adjust:disabled{
  opacity:.3;
- cursor:default
+ cursor:default;
 }
-
-button{
- touch-action:manipulation
-}
-
 .spin{
  width:100%;
  padding:19px;
  border:0;
- border-radius:17px;
- background:linear-gradient(135deg,#a4d66c,#64a85e);
+ border-radius:18px;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
  color:#17221a;
  font-size:19px;
- font-weight:850;
+ font-weight:900;
  cursor:pointer;
- box-shadow:0 6px 20px #0004;
- transition:transform .15s,filter .15s
+ box-shadow:0 7px 22px var(--shadow);
+ transition:transform .15s,filter .2s;
 }
-
-.spin:active{
- transform:scale(.97)
+.spin:active{transform:scale(.97)}
+.spin:disabled{opacity:.55}
+.extras{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-top:12px;
 }
-
-.spin:disabled{
- opacity:.55
+.secondary{
+ padding:14px 9px;
+ border:1px solid var(--border);
+ border-radius:15px;
+ background:var(--panel);
+ color:var(--text);
+ font-size:13px;
+ font-weight:700;
+ cursor:pointer;
+ transition:transform .15s,background .2s;
 }
-
+.secondary.active{
+ border-color:var(--accent);
+ background:var(--result);
+ color:var(--accent);
+}
 .result{
  margin-top:22px;
- padding:20px;
- border-radius:18px;
- background:#293b31;
- border:1px solid #56795e;
+ padding:23px 15px;
+ border-radius:20px;
+ background:var(--result);
+ border:1px solid var(--accent);
  display:none;
- animation:appear .5s ease
+ animation:appear .55s ease;
 }
-
-.result.show{
- display:block
-}
-
+.result.show{display:block}
 .result small{
- color:#b7cdbb;
- letter-spacing:2px
+ color:var(--muted);
+ letter-spacing:2px;
+ font-size:10px;
+ font-weight:800;
 }
-
 .result strong{
  display:block;
- font-size:65px;
- color:#c5ee91;
- line-height:1.2
+ font-size:82px;
+ color:var(--accent);
+ line-height:1.2;
+ text-shadow:0 4px 20px #0002;
 }
-
 .result p{
- margin:8px 0 0;
- color:#d4dfd5
+ margin:5px 0 0;
+ color:var(--text);
+ font-size:14px;
 }
-
-@keyframes appear{
- from{
-  opacity:0;
-  transform:translateY(12px) scale(.94)
- }
- to{
-  opacity:1;
-  transform:translateY(0) scale(1)
- }
-}
-
 .hint{
- color:#77817c;
- font-size:12px;
- margin-top:22px
+ color:var(--muted);
+ font-size:11px;
+ margin-top:20px;
 }
-
 #confetti{
  position:fixed;
  inset:0;
  width:100%;
  height:100%;
  pointer-events:none;
- z-index:10
+ z-index:10;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(15px) scale(.9)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes pulse{
+ 0%,100%{transform:scale(1)}
+ 50%{transform:scale(1.04)}
+}
+.result.show strong{
+ animation:pulse 1.2s ease-in-out 2;
+}
+@media(max-height:750px){
+ body{align-items:flex-start}
+ .wheel-wrap{width:min(78vw,320px)}
+ h1{font-size:29px}
 }
 </style>
 </head>
@@ -202,10 +241,12 @@ button{
 
 <main class="app">
 
- <h1>🎡 Entscheidungsrad</h1>
- <div class="sub">
-  Manchmal darf einfach das Schicksal entscheiden.
+ <div class="topbar">
+  <button class="icon-btn" id="theme" title="Design wechseln">☀️</button>
  </div>
+
+ <h1>🎡 Entscheidungsrad</h1>
+ <div class="sub">Manchmal darf einfach das Schicksal entscheiden.</div>
 
  <div class="wheel-wrap">
   <div class="pointer"></div>
@@ -213,25 +254,20 @@ button{
  </div>
 
  <div class="controls">
-
-  <button class="adjust" id="minus" aria-label="Option entfernen">
-   −
-  </button>
-
+  <button class="adjust" id="minus" aria-label="Option entfernen">−</button>
   <div class="count">
    <span id="number">4</span>
    <small>MÖGLICHKEITEN</small>
   </div>
-
-  <button class="adjust" id="plus" aria-label="Option hinzufügen">
-   +
-  </button>
-
+  <button class="adjust" id="plus" aria-label="Option hinzufügen">+</button>
  </div>
 
- <button class="spin" id="spin">
-  🎲 RAD DREHEN
- </button>
+ <button class="spin" id="spin">🎲 RAD DREHEN</button>
+
+ <div class="extras">
+  <button class="secondary" id="drama">🎭 Dramamodus: AUS</button>
+  <button class="secondary" id="shuffle">🎨 Farben mischen</button>
+ </div>
 
  <div class="result" id="result">
   <small>DIE ENTSCHEIDUNG IST GEFALLEN</small>
@@ -239,9 +275,7 @@ button{
   <p>Das Rad hat gesprochen. 😎</p>
  </div>
 
- <div class="hint">
-  2 bis 5 Möglichkeiten · Zufällige Auswahl
- </div>
+ <div class="hint">2 bis 5 Möglichkeiten · Keine Diskussion mit dem Rad.</div>
 
 </main>
 
@@ -255,32 +289,38 @@ const spin=document.getElementById("spin");
 const result=document.getElementById("result");
 const winner=document.getElementById("winner");
 const number=document.getElementById("number");
+const dramaBtn=document.getElementById("drama");
+const shuffleBtn=document.getElementById("shuffle");
+const themeBtn=document.getElementById("theme");
 
 const letters=["A","B","C","D","E"];
 
-const colors=[
- "#e76f51",
- "#e9c46a",
- "#2a9d8f",
- "#6589c6",
- "#a77bc8"
+const palettes=[
+ ["#e76f51","#e9c46a","#2a9d8f","#6589c6","#a77bc8"],
+ ["#ff6b6b","#feca57","#48dbfb","#1dd1a1","#a29bfe"],
+ ["#ff9f43","#ee5253","#10ac84","#54a0ff","#c56cf0"],
+ ["#f368e0","#ff9f43","#00d2d3","#5f27cd","#c8d6e5"],
+ ["#ff7675","#fdcb6e","#55efc4","#74b9ff","#a29bfe"],
+ ["#e17055","#fab1a0","#00b894","#0984e3","#6c5ce7"],
+ ["#ffbe76","#ff7979","#badc58","#7ed6df","#e056fd"],
+ ["#f9ca24","#f0932b","#eb4d4b","#6ab04c","#4834d4"]
 ];
 
+let colors=[...palettes[0]];
 let count=4;
 let rotation=0;
 let spinning=false;
+let drama=false;
+let lightMode=false;
+let currentAnimation=null;
 
 function draw(){
-
- const cx=350;
- const cy=350;
- const r=320;
+ const cx=350,cy=350,r=320;
  const slice=Math.PI*2/count;
 
  ctx.clearRect(0,0,700,700);
 
  for(let i=0;i<count;i++){
-
   const start=rotation+i*slice-Math.PI/2;
   const end=start+slice;
 
@@ -292,26 +332,28 @@ function draw(){
   ctx.fillStyle=colors[i];
   ctx.fill();
 
-  ctx.strokeStyle="#202729";
+  ctx.strokeStyle=lightMode?"#ffffff":"#202729";
   ctx.lineWidth=7;
+  ctx.stroke();
+
+  // Dezenter Glanz am Rand
+  ctx.beginPath();
+  ctx.arc(cx,cy,r-5,start,end);
+  ctx.strokeStyle="#ffffff55";
+  ctx.lineWidth=2;
   ctx.stroke();
 
   const mid=start+slice/2;
 
   ctx.save();
-
   ctx.translate(
    cx+Math.cos(mid)*205,
    cy+Math.sin(mid)*205
   );
-
   ctx.rotate(mid+Math.PI/2);
 
   ctx.fillStyle="#18201e";
-  ctx.font=count>4?
-   "bold 48px system-ui":
-   "bold 58px system-ui";
-
+  ctx.font=count>4?"bold 48px system-ui":"bold 60px system-ui";
   ctx.textAlign="center";
   ctx.textBaseline="middle";
   ctx.fillText(letters[i],0,0);
@@ -319,48 +361,77 @@ function draw(){
   ctx.restore();
  }
 
+ // Mittelpunkt
  ctx.beginPath();
- ctx.arc(cx,cy,35,0,Math.PI*2);
- ctx.fillStyle="#f5f0df";
+ ctx.arc(cx,cy,39,0,Math.PI*2);
+ ctx.fillStyle=lightMode?"#ffffff":"#f5f0df";
  ctx.fill();
 
- ctx.strokeStyle="#27312b";
+ ctx.strokeStyle=lightMode?"#d2d9d2":"#27312b";
  ctx.lineWidth=8;
  ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,8,0,Math.PI*2);
+ ctx.fillStyle=colors[0];
+ ctx.fill();
 }
 
 function update(){
-
  number.textContent=count;
-
  minus.disabled=count<=2||spinning;
  plus.disabled=count>=5||spinning;
+ dramaBtn.disabled=spinning;
+ shuffleBtn.disabled=spinning;
+ themeBtn.disabled=spinning;
+ draw();
+}
 
+function randomColors(){
+ let next;
+ do{
+  next=palettes[Math.floor(Math.random()*palettes.length)];
+ }while(next.join()===colors.join());
+
+ colors=[...next];
  draw();
 }
 
 minus.onclick=()=>{
-
  if(count>2&&!spinning){
-
   count--;
-
   result.classList.remove("show");
-
   update();
  }
 };
 
 plus.onclick=()=>{
-
  if(count<5&&!spinning){
-
   count++;
-
   result.classList.remove("show");
-
   update();
  }
+};
+
+dramaBtn.onclick=()=>{
+ if(spinning)return;
+ drama=!drama;
+ dramaBtn.textContent=drama?"🎭 Dramamodus: AN":"🎭 Dramamodus: AUS";
+ dramaBtn.classList.toggle("active",drama);
+};
+
+shuffleBtn.onclick=()=>{
+ if(spinning)return;
+ randomColors();
+ result.classList.remove("show");
+};
+
+themeBtn.onclick=()=>{
+ if(spinning)return;
+ lightMode=!lightMode;
+ document.body.classList.toggle("light",lightMode);
+ themeBtn.textContent=lightMode?"🌙":"☀️";
+ draw();
 };
 
 // KONFETTI
@@ -372,79 +443,53 @@ let particles=[];
 let confettiRunning=false;
 
 function resizeConfetti(){
-
- confettiCanvas.width=
-  window.innerWidth*devicePixelRatio;
-
- confettiCanvas.height=
-  window.innerHeight*devicePixelRatio;
-
- cctx.setTransform(
-  devicePixelRatio,0,0,devicePixelRatio,0,0
- );
+ confettiCanvas.width=window.innerWidth*devicePixelRatio;
+ confettiCanvas.height=window.innerHeight*devicePixelRatio;
+ cctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
 }
 
 window.addEventListener("resize",resizeConfetti);
 resizeConfetti();
 
 function launchConfetti(){
-
  const w=window.innerWidth;
  const h=window.innerHeight;
 
  const palette=[
-  "#ff595e",
-  "#ffca3a",
-  "#8ac926",
-  "#1982c4",
-  "#c77dff",
-  "#ffffff",
-  "#ff70a6"
+  "#ff595e","#ffca3a","#8ac926",
+  "#1982c4","#c77dff","#ffffff","#ff70a6"
  ];
 
- for(let i=0;i<190;i++){
-
+ for(let i=0;i<220;i++){
   particles.push({
-
-   x:w/2+(Math.random()-.5)*w*.65,
-   y:h*.35+Math.random()*h*.2,
-
-   vx:(Math.random()-.5)*12,
-   vy:-Math.random()*13-3,
-
-   size:Math.random()*8+4,
-   color:palette[
-    Math.floor(Math.random()*palette.length)
-   ],
-
+   x:w/2+(Math.random()-.5)*w*.8,
+   y:h*.25+Math.random()*h*.3,
+   vx:(Math.random()-.5)*13,
+   vy:-Math.random()*14-3,
+   size:Math.random()*9+4,
+   color:palette[Math.floor(Math.random()*palette.length)],
    rotation:Math.random()*Math.PI,
-   spin:(Math.random()-.5)*.2,
-
-   gravity:.19+Math.random()*.12,
-   life:Math.random()*100+100
+   spin:(Math.random()-.5)*.22,
+   gravity:.17+Math.random()*.13,
+   life:Math.random()*100+110
   });
  }
 
  if(!confettiRunning){
-
   confettiRunning=true;
   requestAnimationFrame(animateConfetti);
  }
 }
 
 function animateConfetti(){
-
  const w=window.innerWidth;
  const h=window.innerHeight;
 
  cctx.clearRect(0,0,w,h);
 
- particles=particles.filter(
-  p=>p.life>0&&p.y<h+30
- );
+ particles=particles.filter(p=>p.life>0&&p.y<h+30);
 
  for(const p of particles){
-
   p.x+=p.vx;
   p.y+=p.vy;
   p.vy+=p.gravity;
@@ -453,28 +498,17 @@ function animateConfetti(){
   p.life--;
 
   cctx.save();
-
   cctx.translate(p.x,p.y);
   cctx.rotate(p.rotation);
   cctx.globalAlpha=Math.min(1,p.life/25);
   cctx.fillStyle=p.color;
-
-  cctx.fillRect(
-   -p.size/2,
-   -p.size/2,
-   p.size,
-   p.size*.65
-  );
-
+  cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.65);
   cctx.restore();
  }
 
  if(particles.length){
-
   requestAnimationFrame(animateConfetti);
-
  }else{
-
   cctx.clearRect(0,0,w,h);
   confettiRunning=false;
  }
@@ -482,83 +516,107 @@ function animateConfetti(){
 
 // DREHEN
 
-spin.onclick=()=>{
-
+function startSpin(){
  if(spinning)return;
 
  spinning=true;
-
  result.classList.remove("show");
-
- update();
-
  spin.disabled=true;
- spin.textContent="✨ DAS SCHICKSAL ENTSCHEIDET ...";
+ spin.textContent=drama?"🎭 DAS SCHICKSAL ZÖGERT ...":"✨ DAS SCHICKSAL ENTSCHEIDET ...";
+
+ // Bei jedem Dreh neue Farbpalette
+ randomColors();
 
  const slice=2*Math.PI/count;
-
  const selected=Math.floor(Math.random()*count);
 
- const target=
-  -Math.PI/2-(selected+.5)*slice;
+ // Exakte Position des ausgewählten Segments am oberen Zeiger
+ const desired=(
+  -(selected+.5)*slice%(2*Math.PI)+2*Math.PI
+ )%(2*Math.PI);
 
  const current=rotation;
+ const currentNormalized=(
+  current%(2*Math.PI)+2*Math.PI
+ )%(2*Math.PI);
 
- const normalized=
-  ((target-current)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+ const delta=(
+  desired-currentNormalized+2*Math.PI
+ )%(2*Math.PI);
 
- const extra=
-  8*Math.PI+(Math.random()*2*Math.PI);
-
- const finalRotation=
-  current+extra+normalized;
+ const extraTurns=(drama?12:7)*Math.PI*2;
+ const finalRotation=current+extraTurns+delta;
 
  const start=performance.now();
- const duration=4800;
+ const duration=drama?8200:4700;
+ const pause=drama?850:0;
+
+ // Drehung wird vor dem Ziel fast vollständig abgebremst.
+ const pauseAt=drama?.90:1;
+ let pausedAt=null;
 
  function animate(now){
+  const elapsed=now-start;
+  const progress=Math.min(elapsed/duration,1);
 
-  const progress=Math.min(
-   (now-start)/duration,1
-  );
+  if(drama&&progress>=pauseAt){
+   if(pausedAt===null)pausedAt=now;
 
-  const eased=1-Math.pow(1-progress,5);
-
-  rotation=
-   current+(finalRotation-current)*eased;
-
-  draw();
-
-  if(progress<1){
-
-   requestAnimationFrame(animate);
-
-  }else{
-
-   rotation=finalRotation%(2*Math.PI);
+   rotation=current+(finalRotation-current)*
+    (1-Math.pow(1-pauseAt,5));
 
    draw();
 
-   spinning=false;
-   spin.disabled=false;
+   if(now-pausedAt<pause){
+    requestAnimationFrame(animate);
+    return;
+   }
 
-   spin.textContent="🔄 NOCHMAL DREHEN";
+   const lastProgress=Math.min((now-pausedAt-pause)/650,1);
+   const fromPause=1-Math.pow(1-pauseAt,5);
+   const eased=fromPause+(1-fromPause)*(
+    1-Math.pow(1-lastProgress,4)
+   );
 
-   winner.textContent=letters[selected];
+   rotation=current+(finalRotation-current)*eased;
+   draw();
 
-   result.classList.add("show");
+   if(lastProgress<1){
+    requestAnimationFrame(animate);
+    return;
+   }
+  }else{
+   const eased=1-Math.pow(1-progress,5);
+   rotation=current+(finalRotation-current)*eased;
+   draw();
 
-   update();
-
-   launchConfetti();
+   if(progress<1){
+    requestAnimationFrame(animate);
+    return;
+   }
   }
+
+  // Exakte Endposition
+  rotation=desired;
+  draw();
+
+  spinning=false;
+  spin.disabled=false;
+  spin.textContent="🔄 NOCHMAL DREHEN";
+
+  winner.textContent=letters[selected];
+  result.classList.add("show");
+
+  update();
+  launchConfetti();
  }
 
  requestAnimationFrame(animate);
-};
+}
+
+spin.onclick=startSpin;
 
 update();
-
 </script>
 
 </body>
